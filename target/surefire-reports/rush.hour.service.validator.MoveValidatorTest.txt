@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: rush.hour.service.validator.MoveValidatorTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in rush.hour.service.validator.MoveValidatorTest

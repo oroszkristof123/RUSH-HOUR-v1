@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="hu"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MoveValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rush-hour</a> &gt; <a href="index.source.html" class="el_package">rush.hour.service.validator</a> &gt; <span class="el_source">MoveValidator.java</span></div><h1>MoveValidator.java</h1><pre class="source lang-java linenums">package rush.hour.service.validator;
+
+import rush.hour.model.MapVO;
+import rush.hour.model.MoveVO;
+import rush.hour.model.Orientation;
+import rush.hour.model.VehicleVO;
+import rush.hour.service.exception.MovementValidatorException;
+import rush.hour.service.map.OccupiedMapGenerator;
+
+<span class="fc" id="L10">public class MoveValidator {</span>
+<span class="fc" id="L11">    private final OccupiedMapGenerator occupiedMapGenerator = new OccupiedMapGenerator();</span>
+
+    public void validateMove(MapVO map, MoveVO move) throws MovementValidatorException {
+<span class="pc bpc" id="L14" title="3 of 6 branches missed.">        if (map == null || move == null || move.getVehicle() == null) {</span>
+<span class="nc" id="L15">            throw new MovementValidatorException(&quot;Move not possible&quot;);</span>
+        }
+
+<span class="fc" id="L18">        VehicleVO vehicle = move.getVehicle();</span>
+<span class="fc" id="L19">        int startRow = vehicle.getHeadVerticalPosition();</span>
+<span class="fc" id="L20">        int startCol = vehicle.getHeadHorizontalPosition();</span>
+<span class="fc" id="L21">        int targetRow = move.getTargetRow();</span>
+<span class="fc" id="L22">        int targetCol = move.getTargetColumn();</span>
+
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        if (vehicle.getOrientation() == Orientation.HORIZONTAL &amp;&amp; startRow != targetRow) {</span>
+<span class="fc" id="L25">            throw new MovementValidatorException(&quot;Move not possible&quot;);</span>
+        }
+<span class="fc bfc" id="L27" title="All 4 branches covered.">        if (vehicle.getOrientation() == Orientation.VERTICAL &amp;&amp; startCol != targetCol) {</span>
+<span class="fc" id="L28">            throw new MovementValidatorException(&quot;Move not possible&quot;);</span>
+        }
+
+<span class="fc" id="L31">        int steps = Math.abs(targetRow - startRow) + Math.abs(targetCol - startCol);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (steps != 1) {</span>
+<span class="fc" id="L33">            throw new MovementValidatorException(&quot;You can only move 1 coordinate at a time!&quot;);</span>
+        }
+
+<span class="fc" id="L36">        boolean[][] occupiedMap = occupiedMapGenerator.generateOccupiedMap(map, vehicle);</span>
+
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        for (int[] cell : vehicle.getOccupiedCellsAt(targetRow, targetCol)) {</span>
+<span class="fc" id="L39">            int checkR = cell[0] + 1;</span>
+<span class="fc" id="L40">            int checkC = cell[1] + 1;</span>
+<span class="pc bpc" id="L41" title="4 of 10 branches missed.">            if (checkR &lt; 0 || checkR &gt;= occupiedMap.length</span>
+                    || checkC &lt; 0 || checkC &gt;= occupiedMap[0].length
+                    || occupiedMap[checkR][checkC]) {
+<span class="fc" id="L44">                throw new MovementValidatorException(&quot;Move not possible&quot;);</span>
+            }
+<span class="fc" id="L46">        }</span>
+<span class="fc" id="L47">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="hu"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MoveVO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rush-hour</a> &gt; <a href="index.source.html" class="el_package">rush.hour.model</a> &gt; <span class="el_source">MoveVO.java</span></div><h1>MoveVO.java</h1><pre class="source lang-java linenums">package rush.hour.model;
+
+public final class MoveVO {
+    private final VehicleVO vehicle;
+    private final int targetRow;
+    private final int targetColumn;
+
+<span class="fc" id="L8">    private MoveVO(Builder builder) {</span>
+<span class="fc" id="L9">        this.vehicle = builder.vehicle;</span>
+<span class="fc" id="L10">        this.targetRow = builder.targetRow;</span>
+<span class="fc" id="L11">        this.targetColumn = builder.targetColumn;</span>
+<span class="fc" id="L12">    }</span>
+
+    public static Builder builder() {
+<span class="fc" id="L15">        return new Builder();</span>
+    }
+
+    public VehicleVO getVehicle() {
+<span class="fc" id="L19">        return vehicle;</span>
+    }
+
+    public int getTargetRow() {
+<span class="fc" id="L23">        return targetRow;</span>
+    }
+
+    public int getTargetColumn() {
+<span class="fc" id="L27">        return targetColumn;</span>
+    }
+
+<span class="fc" id="L30">    public static final class Builder {</span>
+        private VehicleVO vehicle;
+        private int targetRow;
+        private int targetColumn;
+
+        public Builder withVehicle(VehicleVO vehicle) {
+<span class="fc" id="L36">            this.vehicle = vehicle;</span>
+<span class="fc" id="L37">            return this;</span>
+        }
+
+        public Builder withTargetRow(int targetRow) {
+<span class="fc" id="L41">            this.targetRow = targetRow;</span>
+<span class="fc" id="L42">            return this;</span>
+        }
+
+        public Builder withTargetColumn(int targetColumn) {
+<span class="fc" id="L46">            this.targetColumn = targetColumn;</span>
+<span class="fc" id="L47">            return this;</span>
+        }
+
+        public MoveVO build() {
+<span class="fc" id="L51">            return new MoveVO(this);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="hu"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RushHour.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rush-hour</a> &gt; <a href="index.source.html" class="el_package">rush.hour.engine</a> &gt; <span class="el_source">RushHour.java</span></div><h1>RushHour.java</h1><pre class="source lang-java linenums">package rush.hour.engine;
+
+import java.io.InputStream;
+import java.util.List;
+import java.util.Random;
+import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import rush.hour.config.GameConfig;
+import rush.hour.event.GameEvent;
+import rush.hour.event.GameEventPublisher;
+import rush.hour.event.GameEventType;
+import rush.hour.model.GameState;
+import rush.hour.model.InputType;
+import rush.hour.model.MapVO;
+import rush.hour.model.MoveVO;
+import rush.hour.model.VehicleVO;
+import rush.hour.service.ai.RandomAIMoveGenerator;
+import rush.hour.service.exception.MovementValidatorException;
+import rush.hour.service.map.MapGenerator;
+import rush.hour.service.map.MapParser;
+import rush.hour.service.map.ScannerMapReader;
+import rush.hour.service.ui.InputValidator;
+import rush.hour.service.ui.printer.ConsolePrinter;
+import rush.hour.service.ui.printer.MapPrinter;
+import rush.hour.service.ui.printer.MapPrinterInterface;
+import rush.hour.service.ui.reader.ConsoleReader;
+import rush.hour.service.ui.reader.ScannerConsoleReader;
+import rush.hour.service.validator.MoveValidator;
+
+<span class="nc" id="L31">public class RushHour implements Game {</span>
+<span class="nc" id="L32">    private static final Logger LOGGER = LoggerFactory.getLogger(RushHour.class);</span>
+
+    private GameConfig config;
+    private GameEventPublisher publisher;
+    private ConsolePrinter consolePrinter;
+    private MapPrinterInterface mapPrinter;
+    private ConsoleReader consoleReader;
+    private InputValidator inputValidator;
+    private MoveValidator moveValidator;
+    private RandomAIMoveGenerator aiMoveGenerator;
+    private MapVO map;
+
+    private GameState gameState;
+    private boolean gameStillRunning;
+    private String username;
+    private String moveChoice;
+
+    @Override
+    public void init() {
+<span class="nc" id="L51">        config = GameConfig.getInstance();</span>
+<span class="nc" id="L52">        publisher = new GameEventPublisher();</span>
+<span class="nc" id="L53">        publisher.addListener(event -&gt; LOGGER.info(&quot;[{}] {}&quot;, event.type(), event.message()));</span>
+
+<span class="nc" id="L55">        consolePrinter = new ConsolePrinter();</span>
+<span class="nc" id="L56">        mapPrinter = new MapPrinter();</span>
+<span class="nc" id="L57">        consoleReader = new ScannerConsoleReader(new Scanner(System.in));</span>
+<span class="nc" id="L58">        inputValidator = new InputValidator(consoleReader, consolePrinter);</span>
+<span class="nc" id="L59">        moveValidator = new MoveValidator();</span>
+<span class="nc" id="L60">        aiMoveGenerator = new RandomAIMoveGenerator(new Random());</span>
+
+        try {
+<span class="nc" id="L63">            publisher.publish(new GameEvent(GameEventType.INFO, &quot;Reading map from file&quot;));</span>
+<span class="nc" id="L64">            InputStream stream = RushHour.class.getResourceAsStream(config.getDefaultMapPath());</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">            if (stream == null) {</span>
+<span class="nc" id="L66">                throw new IllegalStateException(&quot;Map file not found in resources.&quot;);</span>
+            }
+<span class="nc" id="L68">            ScannerMapReader mapReader = new ScannerMapReader(new Scanner(stream));</span>
+<span class="nc" id="L69">            List&lt;String&gt; rawMap = mapReader.readMap();</span>
+
+<span class="nc" id="L71">            publisher.publish(new GameEvent(GameEventType.INFO, &quot;Parsing map&quot;));</span>
+<span class="nc" id="L72">            MapParser mapParser = new MapParser(</span>
+<span class="nc" id="L73">                    config.getNumberOfRows(),</span>
+<span class="nc" id="L74">                    config.getNumberOfColumns(),</span>
+<span class="nc" id="L75">                    config.getWallSize()</span>
+            );
+<span class="nc" id="L77">            map = mapParser.parseMap(rawMap);</span>
+<span class="nc" id="L78">        } catch (Exception e) {</span>
+<span class="nc" id="L79">            publisher.publish(new GameEvent(GameEventType.WARN,</span>
+<span class="nc" id="L80">                    &quot;Failed to load map file (&quot; + e.getMessage() + &quot;), loading default map.&quot;));</span>
+<span class="nc" id="L81">            map = new MapGenerator().generateDefaultMap(</span>
+<span class="nc" id="L82">                    config.getNumberOfRows(),</span>
+<span class="nc" id="L83">                    config.getNumberOfColumns()</span>
+            );
+<span class="nc" id="L85">        }</span>
+
+<span class="nc" id="L87">        gameState = GameState.STATE_BEFORE_GAME;</span>
+<span class="nc" id="L88">        gameStillRunning = true;</span>
+
+<span class="nc" id="L90">        consolePrinter.printMessage(&quot;Welcome to the Rush Hour game!&quot;);</span>
+<span class="nc" id="L91">        username = inputValidator.getValidInput(gameState, InputType.NAME);</span>
+<span class="nc" id="L92">        publisher.publish(new GameEvent(GameEventType.INFO, &quot;Player joined: &quot; + username));</span>
+<span class="nc" id="L93">    }</span>
+
+    @Override
+    public boolean getGameRunning() {
+<span class="nc" id="L97">        return gameStillRunning;</span>
+    }
+
+    @Override
+    public void processInput() {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (gameState == GameState.STATE_BEFORE_GAME) {</span>
+<span class="nc" id="L103">            String choice = inputValidator.getValidInput(gameState, InputType.BEFORE_GAME_CHOICE);</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">            if (&quot;1&quot;.equals(choice)) {</span>
+<span class="nc" id="L105">                gameState = GameState.STATE_IN_GAME;</span>
+<span class="nc" id="L106">                moveChoice = null;</span>
+<span class="nc" id="L107">                mapPrinter.printMap(map);</span>
+            } else {
+<span class="nc" id="L109">                gameStillRunning = false;</span>
+            }
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        } else if (gameState == GameState.STATE_IN_GAME) {</span>
+<span class="nc" id="L112">            moveChoice = inputValidator.getValidInput(gameState, InputType.IN_GAME_CHOICE);</span>
+        }
+<span class="nc" id="L114">    }</span>
+
+    @Override
+    public void update() {
+<span class="nc bnc" id="L118" title="All 4 branches missed.">        if (gameState != GameState.STATE_IN_GAME || moveChoice == null) {</span>
+<span class="nc" id="L119">            return;</span>
+        }
+
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (&quot;quit&quot;.equalsIgnoreCase(moveChoice)) {</span>
+<span class="nc" id="L123">            gameStillRunning = false;</span>
+<span class="nc" id="L124">            gameState = GameState.STATE_END_GAME;</span>
+<span class="nc" id="L125">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L129">            MoveVO playerMove = parseMoveChoice(moveChoice);</span>
+<span class="nc" id="L130">            moveValidator.validateMove(map, playerMove);</span>
+
+<span class="nc" id="L132">            VehicleVO movedPlayerVehicle = playerMove.getVehicle()</span>
+<span class="nc" id="L133">                    .withHeadPosition(playerMove.getTargetRow(), playerMove.getTargetColumn());</span>
+<span class="nc" id="L134">            map.updateVehicle(playerMove.getVehicle(), movedPlayerVehicle);</span>
+<span class="nc" id="L135">            publisher.publish(new GameEvent(GameEventType.MOVE_MADE, &quot;Player move: &quot; + moveChoice));</span>
+
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (checkWin()) {</span>
+<span class="nc" id="L138">                return;</span>
+            }
+
+<span class="nc" id="L141">            performAiTurn();</span>
+<span class="nc" id="L142">            checkWin();</span>
+<span class="nc" id="L143">        } catch (MovementValidatorException e) {</span>
+<span class="nc" id="L144">            consolePrinter.printMessage(e.getMessage());</span>
+<span class="nc" id="L145">        }</span>
+<span class="nc" id="L146">    }</span>
+
+    private MoveVO parseMoveChoice(String input) throws MovementValidatorException {
+<span class="nc" id="L149">        String[] parts = input.split(&quot;\\s+&quot;);</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (parts.length != 2) {</span>
+<span class="nc" id="L151">            throw new MovementValidatorException(&quot;Invalid move format! Use: e3 e4&quot;);</span>
+        }
+<span class="nc" id="L153">        int[] from = parseCoordinate(parts[0]);</span>
+<span class="nc" id="L154">        int[] to = parseCoordinate(parts[1]);</span>
+
+<span class="nc" id="L156">        VehicleVO vehicle = map.findVehicleByHead(from[0], from[1]);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (vehicle == null) {</span>
+<span class="nc" id="L158">            throw new MovementValidatorException(&quot;No vehicle head found at &quot; + parts[0]);</span>
+        }
+
+<span class="nc" id="L161">        return MoveVO.builder()</span>
+<span class="nc" id="L162">                .withVehicle(vehicle)</span>
+<span class="nc" id="L163">                .withTargetRow(to[0])</span>
+<span class="nc" id="L164">                .withTargetColumn(to[1])</span>
+<span class="nc" id="L165">                .build();</span>
+    }
+
+    private int[] parseCoordinate(String coord) throws MovementValidatorException {
+        try {
+<span class="nc" id="L170">            int col = coord.charAt(0) - 'a';</span>
+<span class="nc" id="L171">            int row = Integer.parseInt(coord.substring(1)) - 1;</span>
+<span class="nc" id="L172">            return new int[]{row, col};</span>
+<span class="nc" id="L173">        } catch (NumberFormatException e) {</span>
+<span class="nc" id="L174">            throw new MovementValidatorException(&quot;Invalid coordinate: &quot; + coord);</span>
+        }
+    }
+
+    private void performAiTurn() {
+<span class="nc" id="L179">        int attempts = 0;</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        while (attempts &lt; 200) {</span>
+<span class="nc" id="L181">            attempts++;</span>
+            try {
+<span class="nc" id="L183">                MoveVO aiMove = aiMoveGenerator.generateMove(map);</span>
+<span class="nc" id="L184">                moveValidator.validateMove(map, aiMove);</span>
+
+<span class="nc" id="L186">                VehicleVO movedAiVehicle = aiMove.getVehicle()</span>
+<span class="nc" id="L187">                        .withHeadPosition(aiMove.getTargetRow(), aiMove.getTargetColumn());</span>
+<span class="nc" id="L188">                map.updateVehicle(aiMove.getVehicle(), movedAiVehicle);</span>
+
+<span class="nc" id="L190">                String fromStr = formatCoordinate(</span>
+<span class="nc" id="L191">                        aiMove.getVehicle().getHeadVerticalPosition(),</span>
+<span class="nc" id="L192">                        aiMove.getVehicle().getHeadHorizontalPosition());</span>
+<span class="nc" id="L193">                String toStr = formatCoordinate(aiMove.getTargetRow(), aiMove.getTargetColumn());</span>
+<span class="nc" id="L194">                consolePrinter.printMessage(&quot;AI moved: &quot; + fromStr + &quot; &quot; + toStr);</span>
+<span class="nc" id="L195">                publisher.publish(new GameEvent(GameEventType.MOVE_MADE,</span>
+                        &quot;AI move: &quot; + fromStr + &quot; &quot; + toStr));
+<span class="nc" id="L197">                return;</span>
+<span class="nc" id="L198">            } catch (MovementValidatorException ignored) {</span>
+                // Retry until a valid 1-step move is found
+<span class="nc" id="L200">            }</span>
+        }
+<span class="nc" id="L202">        consolePrinter.printMessage(&quot;AI could not make a valid move.&quot;);</span>
+<span class="nc" id="L203">    }</span>
+
+    private String formatCoordinate(int row, int col) {
+<span class="nc" id="L206">        return &quot;&quot; + (char) ('a' + col) + (row + 1);</span>
+    }
+
+    private boolean checkWin() {
+<span class="nc" id="L210">        VehicleVO playerCar = map.getPlayerCar();</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">        if (playerCar.getHeadVerticalPosition() == map.getPlayerExit().getRow()</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">                &amp;&amp; playerCar.getHeadHorizontalPosition() == map.getPlayerExit().getColumn()) {</span>
+<span class="nc" id="L213">            mapPrinter.printMap(map);</span>
+<span class="nc" id="L214">            consolePrinter.printMessage(&quot;Congratulations &quot; + username + &quot;! You won the game!&quot;);</span>
+<span class="nc" id="L215">            publisher.publish(new GameEvent(GameEventType.GAME_ENDED, &quot;Player won: &quot; + username));</span>
+<span class="nc" id="L216">            gameState = GameState.STATE_END_GAME;</span>
+<span class="nc" id="L217">            gameStillRunning = false;</span>
+<span class="nc" id="L218">            return true;</span>
+        }
+
+<span class="nc" id="L221">        VehicleVO aiCar = map.getAiCar();</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        if (aiCar.getHeadVerticalPosition() == map.getAiExit().getRow()</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">                &amp;&amp; aiCar.getHeadHorizontalPosition() == map.getAiExit().getColumn()) {</span>
+<span class="nc" id="L224">            mapPrinter.printMap(map);</span>
+<span class="nc" id="L225">            consolePrinter.printMessage(&quot;AI won the game!&quot;);</span>
+<span class="nc" id="L226">            publisher.publish(new GameEvent(GameEventType.GAME_ENDED, &quot;AI won&quot;));</span>
+<span class="nc" id="L227">            gameState = GameState.STATE_END_GAME;</span>
+<span class="nc" id="L228">            gameStillRunning = false;</span>
+<span class="nc" id="L229">            return true;</span>
+        }
+<span class="nc" id="L231">        return false;</span>
+    }
+
+    @Override
+    public void render() {
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        if (gameState == GameState.STATE_IN_GAME) {</span>
+<span class="nc" id="L237">            mapPrinter.printMap(map);</span>
+        }
+<span class="nc" id="L239">    }</span>
+
+    @Override
+    public void terminate() {
+<span class="nc" id="L243">        consolePrinter.printMessage(&quot;Thanks for playing, &quot; + username + &quot;!&quot;);</span>
+<span class="nc" id="L244">        consoleReader.close();</span>
+<span class="nc" id="L245">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

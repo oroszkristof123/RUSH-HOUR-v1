@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="hu"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InputValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rush-hour</a> &gt; <a href="index.source.html" class="el_package">rush.hour.service.ui</a> &gt; <span class="el_source">InputValidator.java</span></div><h1>InputValidator.java</h1><pre class="source lang-java linenums">package rush.hour.service.ui;
+
+import rush.hour.model.GameState;
+import rush.hour.model.InputType;
+import rush.hour.service.ui.printer.ConsolePrinter;
+import rush.hour.service.ui.reader.ConsoleReader;
+
+public class InputValidator {
+    private final ConsoleReader reader;
+    private final ConsolePrinter printer;
+
+<span class="fc" id="L12">    public InputValidator(ConsoleReader reader, ConsolePrinter printer) {</span>
+<span class="fc" id="L13">        this.reader = reader;</span>
+<span class="fc" id="L14">        this.printer = printer;</span>
+<span class="fc" id="L15">    }</span>
+
+    public String getValidInput(GameState state, InputType type) {
+        while (true) {
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">            if (type == InputType.NAME) {</span>
+<span class="nc" id="L20">                printer.printMessage(&quot;Enter your username:&quot;);</span>
+<span class="nc" id="L21">                String input = reader.readLine().trim();</span>
+<span class="nc bnc" id="L22" title="All 2 branches missed.">                if (!input.isEmpty()) {</span>
+<span class="nc" id="L23">                    return input;</span>
+                }
+<span class="nc" id="L25">                printer.printMessage(&quot;Username cannot be empty!&quot;);</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">            } else if (type == InputType.BEFORE_GAME_CHOICE) {</span>
+<span class="nc" id="L27">                printer.printMessage(&quot;\nWhat do you want to do?&quot;);</span>
+<span class="nc" id="L28">                printer.printMessage(&quot;1. Play game.&quot;);</span>
+<span class="nc" id="L29">                printer.printMessage(&quot;2. Load previous game. [NOT AVAILABLE]&quot;);</span>
+<span class="nc" id="L30">                printer.printMessage(&quot;3. Show leaderboard. [NOT AVAILABLE]&quot;);</span>
+<span class="nc" id="L31">                String input = reader.readLine().trim();</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">                if (&quot;1&quot;.equals(input)) {</span>
+<span class="nc" id="L33">                    return input;</span>
+                }
+<span class="nc" id="L35">                printer.printMessage(&quot;Invalid choice! Please select 1.&quot;);</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">            } else if (type == InputType.IN_GAME_CHOICE) {</span>
+<span class="fc" id="L37">                printer.printMessage(&quot;Make your move! (Format: [From] [To], e.g. e3 e4)&quot;);</span>
+<span class="fc" id="L38">                printer.printMessage(&quot;quit) Quit the game.&quot;);</span>
+<span class="fc" id="L39">                String input = reader.readLine().trim().toLowerCase().replaceAll(&quot;\\s+&quot;, &quot; &quot;);</span>
+<span class="pc bpc" id="L40" title="1 of 4 branches missed.">                if (&quot;quit&quot;.equals(input) || input.matches(&quot;^[a-z][1-9][0-9]* [a-z][1-9][0-9]*$&quot;)) {</span>
+<span class="fc" id="L41">                    return input;</span>
+                }
+<span class="fc" id="L43">                printer.printMessage(&quot;Invalid format! Example: e3 e4 or quit&quot;);</span>
+<span class="fc" id="L44">            }</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="hu"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">rush-hour</a> &gt; <a href="index.source.html" class="el_package">rush.hour.service.map</a> &gt; <span class="el_source">MapGenerator.java</span></div><h1>MapGenerator.java</h1><pre class="source lang-java linenums">package rush.hour.service.map;
+
+import java.util.List;
+import rush.hour.model.ExitVO;
+import rush.hour.model.MapVO;
+import rush.hour.model.Orientation;
+import rush.hour.model.VehicleVO;
+
+<span class="nc" id="L9">public class MapGenerator {</span>
+    public MapVO generateDefaultMap(int rows, int cols) {
+<span class="nc" id="L11">        VehicleVO playerCar = VehicleVO.builder()</span>
+<span class="nc" id="L12">                .withHeadVerticalPosition(2)</span>
+<span class="nc" id="L13">                .withHeadHorizontalPosition(2)</span>
+<span class="nc" id="L14">                .withLength(2)</span>
+<span class="nc" id="L15">                .withOrientation(Orientation.HORIZONTAL)</span>
+<span class="nc" id="L16">                .withHeadAtEnd(true)</span>
+<span class="nc" id="L17">                .withHeadSymbol('P')</span>
+<span class="nc" id="L18">                .withBodySymbol('p')</span>
+<span class="nc" id="L19">                .build();</span>
+
+<span class="nc" id="L21">        VehicleVO aiCar = VehicleVO.builder()</span>
+<span class="nc" id="L22">                .withHeadVerticalPosition(3)</span>
+<span class="nc" id="L23">                .withHeadHorizontalPosition(9)</span>
+<span class="nc" id="L24">                .withLength(2)</span>
+<span class="nc" id="L25">                .withOrientation(Orientation.HORIZONTAL)</span>
+<span class="nc" id="L26">                .withHeadAtEnd(false)</span>
+<span class="nc" id="L27">                .withHeadSymbol('E')</span>
+<span class="nc" id="L28">                .withBodySymbol('e')</span>
+<span class="nc" id="L29">                .build();</span>
+
+<span class="nc" id="L31">        VehicleVO obstacle1 = VehicleVO.builder()</span>
+<span class="nc" id="L32">                .withHeadVerticalPosition(3)</span>
+<span class="nc" id="L33">                .withHeadHorizontalPosition(4)</span>
+<span class="nc" id="L34">                .withLength(3)</span>
+<span class="nc" id="L35">                .withOrientation(Orientation.VERTICAL)</span>
+<span class="nc" id="L36">                .withHeadAtEnd(true)</span>
+<span class="nc" id="L37">                .withHeadSymbol('H')</span>
+<span class="nc" id="L38">                .withBodySymbol('h')</span>
+<span class="nc" id="L39">                .build();</span>
+
+<span class="nc" id="L41">        VehicleVO obstacle2 = VehicleVO.builder()</span>
+<span class="nc" id="L42">                .withHeadVerticalPosition(1)</span>
+<span class="nc" id="L43">                .withHeadHorizontalPosition(7)</span>
+<span class="nc" id="L44">                .withLength(2)</span>
+<span class="nc" id="L45">                .withOrientation(Orientation.HORIZONTAL)</span>
+<span class="nc" id="L46">                .withHeadAtEnd(true)</span>
+<span class="nc" id="L47">                .withHeadSymbol('V')</span>
+<span class="nc" id="L48">                .withBodySymbol('v')</span>
+<span class="nc" id="L49">                .build();</span>
+
+<span class="nc" id="L51">        return MapVO.builder()</span>
+<span class="nc" id="L52">                .withNumberOfRows(rows)</span>
+<span class="nc" id="L53">                .withNumberOfColumns(cols)</span>
+<span class="nc" id="L54">                .withPlayerExit(ExitVO.builder().withRow(2).withColumn(cols - 1).build())</span>
+<span class="nc" id="L55">                .withAiExit(ExitVO.builder().withRow(3).withColumn(0).build())</span>
+<span class="nc" id="L56">                .withPlayerCar(playerCar)</span>
+<span class="nc" id="L57">                .withAiCar(aiCar)</span>
+<span class="nc" id="L58">                .withObstacles(List.of(obstacle1, obstacle2))</span>
+<span class="nc" id="L59">                .build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
